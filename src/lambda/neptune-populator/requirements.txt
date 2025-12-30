@@ -1,0 +1,2 @@
+gremlinpython==3.7.4
+# boto3 is provided by Lambda runtime - do not specify versions

@@ -1,0 +1,12 @@
+{
+  "cli-telemetry": false,
+  "acknowledged-issue-numbers": [
+    34892
+  ],
+  "agentCoreAz1": "us-east-1d",
+  "agentCoreAz2": "us-east-1a",
+  "agentCoreAz3": "us-east-1b",
+  "@aws-cdk/core:enableStackNameDuplicates": "true",
+  "@aws-cdk/core:stackRelativeExports": "true",
+  "_comment": "Copy this file to cdk.context.json and update agentCoreAz values for your account. Run: aws ec2 describe-availability-zones --region us-east-1 --query 'AvailabilityZones[*].[ZoneName, ZoneId, State]' --output table to find your AZ mappings (use1-az1, use1-az2, use1-az4)"
+}

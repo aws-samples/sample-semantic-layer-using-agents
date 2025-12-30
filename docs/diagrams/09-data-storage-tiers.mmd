@@ -1,0 +1,22 @@
+graph LR
+    subgraph "Hot Data (Frequent Access)"
+        HOT_RDS[RDS Aurora<br>Operational Data]
+        HOT_NEPTUNE[Neptune<br>Active Relationships]
+        HOT_OS[OpenSearch<br>Recent Documents]
+        HOT_REDIS[Redis<br>Session Data]
+    end
+
+    subgraph "Warm Data (Periodic Access)"
+        WARM_S3[S3 Standard<br>Unstructured Docs]
+        WARM_DDB[DynamoDB<br>Discovery Cache]
+    end
+
+    subgraph "Cold Data (Archival)"
+        COLD_S3[S3 Intelligent-Tiering<br>Old Documents]
+        COLD_RDS[RDS Snapshots<br>Historical Backups]
+        COLD_NEPTUNE[Neptune Backups<br>Graph Snapshots]
+    end
+
+    HOT_RDS -.->|Archive| COLD_RDS
+    HOT_NEPTUNE -.->|Archive| COLD_NEPTUNE
+    WARM_S3 -.->|Lifecycle| COLD_S3

@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant User
+    participant APIGW as API Gateway
+    participant Orch as Orchestrator Agent
+    participant Schema as Schema Discovery
+    participant SQL as Bedrock Integration
+    participant Entity as Entity Discovery
+    participant Graph as Reasoning Agent
+    participant Vector as Vector Agent
+
+    User->>APIGW: Natural language query
+    APIGW->>Orch: Route query
+    Orch->>Orch: Decompose query
+
+    par Parallel Execution
+        Orch->>Schema: Get schema (if needed)
+        Orch->>Entity: Get entities (if needed)
+        Orch->>SQL: Generate and execute SQL
+        Orch->>Graph: Query knowledge graph
+        Orch->>Vector: Search documents
+    end
+
+    Schema-->>Orch: Schema metadata
+    Entity-->>Orch: Entity catalog
+    SQL-->>Orch: Query results
+    Graph-->>Orch: Relationships
+    Vector-->>Orch: Relevant documents
+
+    Orch->>Orch: Aggregate and synthesize
+    Orch-->>APIGW: Final answer
+    APIGW-->>User: Response

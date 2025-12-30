@@ -1,0 +1,70 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#48A9A6','primaryTextColor':'#fff','primaryBorderColor':'#2C6E6D','lineColor':'#333','fontSize':'18px','fontFamily':'Arial'}}}%%
+graph LR
+    subgraph SRC["<b>DATA SOURCES</b>"]
+        SRC_RDS[("<b>RDS</b><br/>Database")]
+        SRC_S3[("<b>S3</b><br/>Documents")]
+    end
+
+    subgraph ING["<b>INGESTION</b>"]
+        CRAWLER["<b>Glue</b><br/>Crawler"]
+        S3_EVENT["<b>S3</b><br/>Event"]
+    end
+
+    subgraph DISC["<b>DISCOVERY</b>"]
+        DISC_SCHEMA["<b>Schema</b><br/>Discovery"]
+        DISC_ENTITY["<b>Entity</b><br/>Discovery"]
+        DISC_RESOLVE["<b>Entity</b><br/>Resolution"]
+    end
+
+    subgraph KB["<b>KNOWLEDGE BASE</b>"]
+        KB_GLUE["<b>Glue</b><br/>Catalog"]
+        KB_NEPTUNE["<b>Neptune</b><br/>Graph"]
+        KB_OS["<b>OpenSearch</b><br/>Vectors"]
+    end
+
+    subgraph QRY["<b>QUERY LAYER</b>"]
+        Q_SQL["<b>SQL</b><br/>Agent"]
+        Q_GRAPH["<b>Graph</b><br/>Agent"]
+        Q_VECTOR["<b>Vector</b><br/>Agent"]
+        Q_ORCH["<b>Orchestrator</b>"]
+    end
+
+    subgraph RES["<b>RESPONSE</b>"]
+        RESULT["<b>FINAL</b><br/><b>ANSWER</b>"]
+    end
+
+    SRC_RDS ==> CRAWLER
+    CRAWLER ==> KB_GLUE
+    KB_GLUE ==> DISC_SCHEMA
+    DISC_SCHEMA ==> KB_NEPTUNE
+
+    SRC_S3 ==> S3_EVENT
+    S3_EVENT ==> DISC_ENTITY
+    DISC_ENTITY ==> KB_OS
+
+    DISC_ENTITY ==> DISC_RESOLVE
+    DISC_RESOLVE ==> KB_NEPTUNE
+
+    KB_GLUE ==> Q_SQL
+    KB_NEPTUNE ==> Q_GRAPH
+    KB_OS ==> Q_VECTOR
+
+    Q_SQL ==> Q_ORCH
+    Q_GRAPH ==> Q_ORCH
+    Q_VECTOR ==> Q_ORCH
+
+    Q_ORCH ==> RESULT
+
+    classDef sourceStyle fill:#E74C3C,stroke:#C0392B,stroke-width:3px,color:#fff
+    classDef ingestStyle fill:#3498DB,stroke:#2980B9,stroke-width:3px,color:#fff
+    classDef discStyle fill:#9B59B6,stroke:#8E44AD,stroke-width:3px,color:#fff
+    classDef kbStyle fill:#F39C12,stroke:#D68910,stroke-width:3px,color:#000
+    classDef queryStyle fill:#1ABC9C,stroke:#16A085,stroke-width:3px,color:#fff
+    classDef resultStyle fill:#2ECC71,stroke:#27AE60,stroke-width:4px,color:#fff
+
+    class SRC_RDS,SRC_S3 sourceStyle
+    class CRAWLER,S3_EVENT ingestStyle
+    class DISC_SCHEMA,DISC_ENTITY,DISC_RESOLVE discStyle
+    class KB_GLUE,KB_NEPTUNE,KB_OS kbStyle
+    class Q_SQL,Q_GRAPH,Q_VECTOR,Q_ORCH queryStyle
+    class RESULT resultStyle

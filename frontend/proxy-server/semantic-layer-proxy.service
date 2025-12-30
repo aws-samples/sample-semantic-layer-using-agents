@@ -1,0 +1,33 @@
+[Unit]
+Description=Semantic Layer API Proxy Server
+Documentation=https://github.com/your-org/semantic-layer
+After=network.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/opt/semantic-layer-ui/proxy-server
+Environment="NODE_ENV=production"
+Environment="PORT=3001"
+Environment="API_GATEWAY_URL=__API_GATEWAY_URL__"
+Environment="AWS_REGION=__AWS_REGION__"
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=10s
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=semantic-layer-proxy
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/semantic-layer-ui/proxy-server
+
+# Resource limits
+LimitNOFILE=65536
+MemoryLimit=512M
+
+[Install]
+WantedBy=multi-user.target

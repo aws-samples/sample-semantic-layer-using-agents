@@ -1,0 +1,39 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#FF6B6B','primaryTextColor':'#fff','primaryBorderColor':'#C92A2A','lineColor':'#333','fontSize':'18px','fontFamily':'Arial'}}}%%
+graph TD
+    USER["<b>USER QUERY</b>"]
+    ORCH["<b>ORCHESTRATOR</b><br/>AGENT"]
+
+    SCHEMA_AGENT["<b>Schema Discovery</b><br/>Agent"]
+    ENTITY_AGENT["<b>Entity Discovery</b><br/>Agent"]
+    SQL_AGENT["<b>SQL Generation</b><br/>Agent"]
+    VECTOR_AGENT["<b>Vector Search</b><br/>Agent"]
+    GRAPH_AGENT["<b>Graph Reasoning</b><br/>Agent"]
+
+    SYNTH["<b>SYNTHESIZE</b><br/>Results"]
+    ANSWER["<b>FINAL ANSWER</b>"]
+
+    USER ==> ORCH
+
+    ORCH ==> SCHEMA_AGENT
+    ORCH ==> ENTITY_AGENT
+    ORCH ==> SQL_AGENT
+    ORCH ==> VECTOR_AGENT
+    ORCH ==> GRAPH_AGENT
+
+    SCHEMA_AGENT ==> SYNTH
+    ENTITY_AGENT ==> SYNTH
+    SQL_AGENT ==> SYNTH
+    VECTOR_AGENT ==> SYNTH
+    GRAPH_AGENT ==> SYNTH
+
+    SYNTH ==> ANSWER
+
+    classDef userStyle fill:#4ECDC4,stroke:#2C7A7B,stroke-width:4px,color:#000
+    classDef orchStyle fill:#FF6B6B,stroke:#C92A2A,stroke-width:4px,color:#fff
+    classDef agentStyle fill:#95E1D3,stroke:#38B2AC,stroke-width:3px,color:#000
+    classDef resultStyle fill:#FFE66D,stroke:#D69E2E,stroke-width:4px,color:#000
+
+    class USER userStyle
+    class ORCH,SYNTH orchStyle
+    class SCHEMA_AGENT,ENTITY_AGENT,SQL_AGENT,VECTOR_AGENT,GRAPH_AGENT agentStyle
+    class ANSWER resultStyle

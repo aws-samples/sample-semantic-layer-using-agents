@@ -1,0 +1,35 @@
+{
+  "deployment": {
+    "name": "my-semantic-layer",
+    "description": "Name prefix for all deployed resources. Use lowercase alphanumeric and hyphens only."
+  },
+  "aws": {
+    "region": "us-west-2",
+    "description": "AWS region for deployment. Recommended: us-east-1 or us-west-2 for full service availability including AgentCore."
+  },
+  "database": {
+    "name": "mycompany",
+    "description": "Name of your database (will be used for RDS, Glue Catalog, etc.). The system will automatically discover the schema."
+  },
+  "optional": {
+    "instanceSizes": {
+      "rds": "t3.medium",
+      "neptune": "t3.medium",
+      "opensearch": "t3.small.search",
+      "description": "Instance sizes for managed services. Adjust based on your workload and budget."
+    },
+    "enableCostOptimizations": false,
+    "description": "Set to true to use smaller instances and reduce costs for non-production environments."
+  },
+  "notes": [
+    "After creating config.json from this template:",
+    "1. Fill in your deployment name, region, and database name",
+    "2. Keep config.json private - it's already in .gitignore",
+    "3. The system will automatically discover:",
+    "   - Your database schema (via Glue Crawler + Schema Discovery Agent)",
+    "   - Entity types in your documents (via Entity Discovery Agent)",
+    "   - Relationships between entities (via Entity Resolution Agent)",
+    "4. Estimated monthly cost: $180-320 depending on usage",
+    "5. See docs/PREREQUISITES.md for required AWS permissions"
+  ]
+}

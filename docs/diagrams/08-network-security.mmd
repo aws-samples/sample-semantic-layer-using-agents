@@ -1,0 +1,36 @@
+graph TB
+    subgraph "Internet"
+        INTERNET[Public Internet]
+    end
+
+    subgraph VPC["AWS VPC"]
+        subgraph PUBLIC["Public Subnets (3 AZs)"]
+            NAT[NAT Gateway]
+        end
+
+        subgraph PRIVATE["Private Subnets with Egress (3 AZs)"]
+            subgraph COMPUTE["Compute Layer"]
+                LAMBDA1[Lambda Functions]
+                LAMBDA2[Lambda Proxies]
+                AGENTCORE[AgentCore Runtimes]
+            end
+
+            subgraph DATA["Data Layer"]
+                RDS_DB[RDS Aurora<br>PostgreSQL]
+                NEPTUNE_DB[Amazon Neptune<br>Graph]
+                OS_DB[Amazon OpenSearch<br>Domain]
+            end
+        end
+    end
+
+    APIGW_SEC[API Gateway<br>Public Endpoint]
+
+    INTERNET --> APIGW_SEC
+    APIGW_SEC --> NAT
+    NAT --> LAMBDA1
+    NAT --> LAMBDA2
+    NAT --> AGENTCORE
+
+    LAMBDA1 --> RDS_DB
+    LAMBDA2 --> NEPTUNE_DB
+    AGENTCORE --> OS_DB

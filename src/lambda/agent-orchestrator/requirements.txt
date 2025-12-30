@@ -1,0 +1,2 @@
+strands-agents>=0.1.0
+# boto3 is provided by Lambda runtime - do not specify versions

@@ -1,0 +1,2 @@
+# boto3 is provided by Lambda runtime - do not specify versions
+psycopg2-binary==2.9.9

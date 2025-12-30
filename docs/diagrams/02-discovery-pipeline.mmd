@@ -1,0 +1,45 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#9370DB','primaryTextColor':'#fff','primaryBorderColor':'#6A4C9C','lineColor':'#333','fontSize':'18px','fontFamily':'Arial'}}}%%
+graph TD
+    subgraph STEP1["<b>STEP 1: Schema Discovery</b>"]
+        CRAWLER1["<b>AWS Glue Crawler</b><br/>Runs"]
+        SCHEMA1["<b>Schema Discovery</b><br/>Agent"]
+        CACHE1["<b>Schema Cache</b><br/>24hr TTL"]
+        CRAWLER1 ==> SCHEMA1
+        SCHEMA1 ==> CACHE1
+    end
+
+    subgraph STEP2["<b>STEP 2: Entity Discovery</b>"]
+        INPUT2["<b>Schema + S3 Documents</b>"]
+        ENTITY2["<b>Entity Discovery</b><br/>Agent"]
+        CACHE2["<b>Entity Catalog</b><br/>Cache"]
+        INPUT2 ==> ENTITY2
+        ENTITY2 ==> CACHE2
+    end
+
+    subgraph STEP3["<b>STEP 3: Neptune Population</b>"]
+        INPUT3["<b>Entity Catalog</b>"]
+        POPULATOR["<b>Dynamic Neptune</b><br/>Populator"]
+        GRAPH["<b>Neptune Knowledge</b><br/>Graph"]
+        INPUT3 ==> POPULATOR
+        POPULATOR ==> GRAPH
+    end
+
+    subgraph STEP4["<b>STEP 4: Entity Resolution</b>"]
+        INPUT4["<b>Document Entities</b>"]
+        RESOLVER["<b>Entity Resolution</b><br/>Agent"]
+        LINKS["<b>Resolved Links</b><br/>Documents to DB"]
+        INPUT4 ==> RESOLVER
+        RESOLVER ==> LINKS
+    end
+
+    CACHE1 ==> INPUT2
+    CACHE2 ==> INPUT3
+    GRAPH ==> INPUT4
+
+    classDef inputStyle fill:#87CEEB,stroke:#4682B4,stroke-width:3px,color:#000
+    classDef agentStyle fill:#9370DB,stroke:#6A4C9C,stroke-width:3px,color:#fff
+    classDef outputStyle fill:#90EE90,stroke:#228B22,stroke-width:3px,color:#000
+
+    class CRAWLER1,INPUT2,INPUT3,INPUT4 inputStyle
+    class SCHEMA1,ENTITY2,POPULATOR,RESOLVER agentStyle
+    class CACHE1,CACHE2,GRAPH,LINKS outputStyle

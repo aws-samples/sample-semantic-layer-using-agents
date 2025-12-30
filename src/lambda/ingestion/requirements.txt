@@ -1,0 +1,2 @@
+# boto3 and botocore are provided by Lambda runtime - do not specify versions
+# This Lambda uses RDS Data API through boto3 for PostgreSQL connectivity

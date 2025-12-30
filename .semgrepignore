@@ -1,0 +1,19 @@
+# Semgrep ignore file for security scanning
+# This file tells Semgrep which files or patterns to skip
+
+# CDK output directory (already in .gitignore)
+infrastructure/cdk.out/
+
+# Node modules (already in .gitignore)
+**/node_modules/
+
+# Test files that may contain example data
+**/test*.py
+**/test*.js
+**/test*.sh
+
+# Example and legacy scripts
+examples/
+
+# Suppress these Dockerfile warnings as we are following the AgentCore examples.
+dockerfile.security.missing-user.missing-user

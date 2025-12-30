@@ -1,0 +1,37 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#4A90E2','primaryTextColor':'#fff','primaryBorderColor':'#2E5C8A','lineColor':'#333','secondaryColor':'#50C878','tertiaryColor':'#FFB347','fontSize':'18px','fontFamily':'Arial'}}}%%
+graph TB
+    subgraph API["<b>API Layer</b>"]
+        APIGW["<b>API Gateway</b><br/>IAM Auth<br/>/v2/*, /v3/*, /v3/discover/*"]
+    end
+
+    subgraph AGENT["<b>Agent Layer</b>"]
+        DISC["<b>Discovery System</b><br/>AgentCore Runtime"]
+        QUERY["<b>Query System</b><br/>AgentCore Runtime"]
+    end
+
+    subgraph DATA["<b>Data Layer</b>"]
+        GLUE["<b>AWS Glue</b><br/>Data Catalog"]
+        S3["<b>Amazon S3</b><br/>Documents"]
+        RDS["<b>RDS Aurora</b><br/>PostgreSQL"]
+        NEPTUNE["<b>Amazon Neptune</b><br/>Graph Database"]
+        OPENSEARCH["<b>Amazon OpenSearch</b><br/>Vector Search"]
+    end
+
+    APIGW ==> DISC
+    APIGW ==> QUERY
+
+    DISC ==> GLUE
+    DISC ==> S3
+    DISC ==> RDS
+
+    QUERY ==> RDS
+    QUERY ==> NEPTUNE
+    QUERY ==> OPENSEARCH
+
+    classDef apiStyle fill:#4A90E2,stroke:#2E5C8A,stroke-width:3px,color:#fff
+    classDef agentStyle fill:#50C878,stroke:#2E8B57,stroke-width:3px,color:#fff
+    classDef dataStyle fill:#FFB347,stroke:#CC8A3A,stroke-width:3px,color:#333
+
+    class APIGW apiStyle
+    class DISC,QUERY agentStyle
+    class GLUE,S3,RDS,NEPTUNE,OPENSEARCH dataStyle

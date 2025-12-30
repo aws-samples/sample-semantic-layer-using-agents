@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant Doc as Document Processing
+    participant APIGW as API Gateway
+    participant Proxy as Entity Resolution Proxy
+    participant Cache as DynamoDB Cache
+    participant Agent as Entity Resolution Agent
+    participant Catalog as Entity Discovery
+    participant RDS as RDS Database
+
+    Doc->>APIGW: Extract entities from document
+    APIGW->>Proxy: POST /v3/discover/resolve
+    Proxy->>Cache: Check cache (mentions hash)
+
+    alt Cache Hit
+        Cache-->>Proxy: Return cached resolutions
+    else Cache Miss
+        Cache-->>Proxy: Cache miss
+        Proxy->>Agent: Invoke AgentCore Runtime
+        Agent->>Catalog: Get entity catalog
+        Catalog-->>Agent: Entity types and patterns
+        Agent->>RDS: Search for candidate entities
+        RDS-->>Agent: Candidate matches
+        Agent->>Agent: Calculate similarity scores
+
+        alt High confidence (>0.7)
+            Agent->>Agent: Auto-resolve
+        else Low confidence (<0.7)
+            Agent->>Agent: Flag for review
+        end
+
+        Agent-->>Proxy: Resolutions + unresolved list
+        Proxy->>Cache: Store result
+    end
+
+    Proxy-->>APIGW: Return results
+    APIGW-->>Doc: Resolved entities

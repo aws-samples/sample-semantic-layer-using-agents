@@ -1,0 +1,127 @@
+semantic-layer.code-workspace
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Don't ignore CDK lib
+!infrastructure/lib/
+
+# Lambda dependencies (Docker bundling handles these)
+# Exclude any accidentally committed dependencies
+src/lambda/*/*.dist-info/
+src/lambda/*/*.egg-info/
+src/lambda/*/bin/
+src/lambda/*/boto*
+src/lambda/*/strands*
+src/lambda/*/urllib3/
+src/lambda/*/certifi/
+src/lambda/*/charset_normalizer/
+src/lambda/*/idna/
+src/lambda/*/requests/
+src/lambda/*/gremlinpython/
+src/lambda/*/httpx/
+src/lambda/*/anyio/
+src/lambda/*/sniffio/
+src/lambda/*/h11/
+src/lambda/*/httpcore/
+src/lambda/*/__pycache__/
+
+# Keep these important files
+!src/lambda/*/index.py
+!src/lambda/*/lambda_handler.py
+!src/lambda/*/populate_neptune.py
+!src/lambda/*/requirements.txt
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.uv/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# AWS CDK
+cdk.out/
+node_modules/
+*.js.map
+*.d.ts
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets and credentials
+secrets/
+*.pem
+*.key
+credentials/
+
+# User-specific configuration (use config.example.json as template)
+config.json
+frontend/.env
+
+# Build artifacts
+*.zip
+*.tar.gz
+*.tgz
+
+# CDK specific
+# cdk.context.json contains account-specific values and should be generated locally
+# Use cdk.context.example.json as a template
+cdk.context.json

@@ -1,0 +1,46 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#5DADE2','primaryTextColor':'#fff','primaryBorderColor':'#3498DB','lineColor':'#333','fontSize':'16px','fontFamily':'Arial'}}}%%
+graph TD
+    APIGW["<b>API Gateway</b><br/>IAM Auth"]
+
+    subgraph V2["<b>v2 - Legacy Endpoints</b>"]
+        V2_DISC["<b>POST /v2/discover</b><br/>Schema Discovery"]
+        V2_ONT["<b>GET/POST /v2/ontology</b><br/>Ontology Ops"]
+        V2_ING["<b>POST /v2/ingest</b><br/>Data Ingestion"]
+        V2_DOC["<b>GET/POST /v2/documents</b><br/>Document Ops"]
+    end
+
+    subgraph V3["<b>v3 - Current Endpoints</b>"]
+        V3_QUERY["<b>POST /v3/query</b><br/>SQL Generation"]
+        V3_EMBED["<b>POST /v3/embeddings</b><br/>Vector Ops"]
+        V3_REASON["<b>POST /v3/reasoning</b><br/>Graph Reasoning"]
+        V3_AGENTS["<b>POST /v3/agents</b><br/>MCP Operations"]
+
+        subgraph V3_ORCH["<b>Orchestration</b>"]
+            V3_ORCH_START["<b>POST /v3/orchestrate/start</b><br/>Async Start"]
+            V3_ORCH_STATUS["<b>GET /v3/orchestrate/status/:id</b><br/>Check Status"]
+            V3_ORCH_RESULT["<b>GET /v3/orchestrate/result/:id</b><br/>Get Result"]
+        end
+
+        subgraph V3_DISC["<b>Discovery System</b>"]
+            V3_DISC_SCHEMA["<b>POST /v3/discover/schema</b><br/>Schema Discovery"]
+            V3_DISC_ENT["<b>POST /v3/discover/entities</b><br/>Entity Discovery"]
+            V3_DISC_RES["<b>POST /v3/discover/resolve</b><br/>Entity Resolution"]
+        end
+
+        subgraph V3_SCHEMA["<b>Schema Management</b>"]
+            V3_SCH_PROP["<b>GET /v3/schema/proposals</b><br/>Change Proposals"]
+            V3_SCH_VER["<b>GET /v3/schema/versions</b><br/>Schema Versions"]
+            V3_SCH_ROLL["<b>POST /v3/schema/rollback/:ver</b><br/>Rollback"]
+        end
+    end
+
+    APIGW ==> V2
+    APIGW ==> V3
+
+    classDef apiStyle fill:#5DADE2,stroke:#3498DB,stroke-width:4px,color:#fff
+    classDef v2Style fill:#E67E22,stroke:#D35400,stroke-width:3px,color:#fff
+    classDef v3Style fill:#27AE60,stroke:#229954,stroke-width:3px,color:#fff
+
+    class APIGW apiStyle
+    class V2_DISC,V2_ONT,V2_ING,V2_DOC v2Style
+    class V3_QUERY,V3_EMBED,V3_REASON,V3_AGENTS,V3_ORCH_START,V3_ORCH_STATUS,V3_ORCH_RESULT,V3_DISC_SCHEMA,V3_DISC_ENT,V3_DISC_RES,V3_SCH_PROP,V3_SCH_VER,V3_SCH_ROLL v3Style

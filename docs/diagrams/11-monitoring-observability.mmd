@@ -1,0 +1,39 @@
+graph TB
+    subgraph "Application Layer"
+        APP_LAMBDA[Lambda Functions]
+        APP_AGENT[AgentCore Runtimes]
+        APP_RDS[RDS Aurora]
+        APP_NEPTUNE[Neptune]
+        APP_OS[OpenSearch]
+    end
+
+    subgraph "Observability Services"
+        CW_METRICS[CloudWatch Metrics]
+        CW_LOGS[CloudWatch Logs]
+        XRAY[AWS X-Ray<br>Distributed Tracing]
+        CW_ALARMS[CloudWatch Alarms]
+    end
+
+    subgraph "Dashboards"
+        CW_DASH[CloudWatch Dashboard]
+        OS_DASH[OpenSearch Dashboard]
+    end
+
+    APP_LAMBDA --> CW_METRICS
+    APP_LAMBDA --> CW_LOGS
+    APP_LAMBDA --> XRAY
+
+    APP_AGENT --> CW_METRICS
+    APP_AGENT --> CW_LOGS
+    APP_AGENT --> XRAY
+
+    APP_RDS --> CW_METRICS
+    APP_NEPTUNE --> CW_METRICS
+    APP_OS --> CW_METRICS
+
+    CW_METRICS --> CW_ALARMS
+    CW_METRICS --> CW_DASH
+    CW_LOGS --> CW_DASH
+    XRAY --> CW_DASH
+
+    APP_OS --> OS_DASH

@@ -1,0 +1,46 @@
+graph TB
+    subgraph "Principal"
+        USER_IAM[IAM Users and Roles]
+        SERVICE[AWS Services]
+    end
+
+    subgraph "API Gateway"
+        APIGW_IAM[IAM Authorizer]
+        SIGV4[SigV4 Validation]
+    end
+
+    subgraph "Lambda and AgentCore Roles"
+        ROLE_SCHEMA[Schema Discovery Role]
+        ROLE_ENTITY[Entity Discovery Role]
+        ROLE_RESOLVE[Entity Resolution Role]
+        ROLE_AGENT[AgentCore Runtime Role]
+    end
+
+    subgraph "Resource Policies"
+        POLICY_GLUE[AWS Glue Permissions]
+        POLICY_S3[S3 Access]
+        POLICY_RDS[RDS Data API]
+        POLICY_NEPTUNE[Neptune Access]
+        POLICY_OS[OpenSearch Access]
+        POLICY_DDB[DynamoDB Access]
+        POLICY_BEDROCK[Bedrock Invoke]
+    end
+
+    USER_IAM --> SIGV4
+    SIGV4 --> APIGW_IAM
+    APIGW_IAM --> ROLE_SCHEMA
+    APIGW_IAM --> ROLE_ENTITY
+    APIGW_IAM --> ROLE_RESOLVE
+
+    ROLE_SCHEMA --> POLICY_GLUE
+    ROLE_SCHEMA --> POLICY_DDB
+
+    ROLE_ENTITY --> POLICY_S3
+    ROLE_ENTITY --> POLICY_DDB
+
+    ROLE_RESOLVE --> POLICY_RDS
+    ROLE_RESOLVE --> POLICY_DDB
+
+    ROLE_AGENT --> POLICY_BEDROCK
+    ROLE_AGENT --> POLICY_NEPTUNE
+    ROLE_AGENT --> POLICY_OS

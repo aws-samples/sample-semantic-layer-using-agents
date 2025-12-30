@@ -1,0 +1,370 @@
+{
+  "Comment": "Data Processing Workflow for Semantic Layer - Event-driven document processing with execution locking and retry logic",
+  "StartAt": "Check Concurrent Execution",
+  "States": {
+    "Check Concurrent Execution": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "Check if another execution is currently running",
+      "Parameters": {
+        "FunctionName": "${ExecutionControlFunctionArn}",
+        "Payload": {
+          "operation": "check_lock",
+          "workflow_name": "data-processing"
+        }
+      },
+      "ResultPath": "$.lockCheck",
+      "ResultSelector": {
+        "body.$": "$.Payload.body"
+      },
+      "Next": "Is Workflow Locked?",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ]
+    },
+    "Is Workflow Locked?": {
+      "Type": "Choice",
+      "Comment": "Check if workflow is currently locked by another execution",
+      "Choices": [
+        {
+          "Variable": "$.lockCheck.body",
+          "StringMatches": "*\"locked\":true*",
+          "Next": "Wait For Lock Release"
+        }
+      ],
+      "Default": "Acquire Execution Lock"
+    },
+    "Wait For Lock Release": {
+      "Type": "Wait",
+      "Comment": "Wait before checking lock again",
+      "Seconds": 30,
+      "Next": "Increment Wait Counter"
+    },
+    "Increment Wait Counter": {
+      "Type": "Pass",
+      "Comment": "Increment wait counter to prevent infinite loops",
+      "Parameters": {
+        "waitCount.$": "States.MathAdd($.waitCount, 1)"
+      },
+      "ResultPath": "$.waitCounter",
+      "Next": "Check Wait Limit"
+    },
+    "Check Wait Limit": {
+      "Type": "Choice",
+      "Comment": "Check if we've waited too long for lock",
+      "Choices": [
+        {
+          "Variable": "$.waitCounter.waitCount",
+          "NumericGreaterThan": 10,
+          "Next": "Lock Wait Timeout"
+        }
+      ],
+      "Default": "Check Concurrent Execution"
+    },
+    "Lock Wait Timeout": {
+      "Type": "Fail",
+      "Comment": "Failed to acquire lock after maximum wait time",
+      "Error": "LockWaitTimeout",
+      "Cause": "Another workflow execution has been running for too long (>5 minutes)"
+    },
+    "Acquire Execution Lock": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "Acquire execution lock in DynamoDB",
+      "Parameters": {
+        "FunctionName": "${ExecutionControlFunctionArn}",
+        "Payload": {
+          "operation": "acquire_lock",
+          "workflow_name": "data-processing",
+          "execution_id.$": "$$.Execution.Id",
+          "event_count": 1
+        }
+      },
+      "ResultPath": "$.lockAcquisition",
+      "Next": "Lock Acquired Successfully?",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ]
+    },
+    "Lock Acquired Successfully?": {
+      "Type": "Choice",
+      "Comment": "Check if lock was successfully acquired",
+      "Choices": [
+        {
+          "Variable": "$.lockAcquisition.Payload.body",
+          "StringMatches": "*\"success\": true*",
+          "Next": "Batch Events"
+        }
+      ],
+      "Default": "Initialize Retry Counter"
+    },
+    "Initialize Retry Counter": {
+      "Type": "Pass",
+      "Comment": "Initialize retry counter for lock acquisition",
+      "Result": {
+        "retryCount": 0
+      },
+      "ResultPath": "$.lockRetry",
+      "Next": "Wait Before Retry"
+    },
+    "Wait Before Retry": {
+      "Type": "Wait",
+      "Comment": "Wait before retrying lock acquisition",
+      "Seconds": 5,
+      "Next": "Increment Retry Counter"
+    },
+    "Increment Retry Counter": {
+      "Type": "Pass",
+      "Comment": "Increment retry counter",
+      "Parameters": {
+        "retryCount.$": "States.MathAdd($.lockRetry.retryCount, 1)"
+      },
+      "ResultPath": "$.lockRetry",
+      "Next": "Check Retry Limit"
+    },
+    "Check Retry Limit": {
+      "Type": "Choice",
+      "Comment": "Check if we've exceeded retry limit",
+      "Choices": [
+        {
+          "Variable": "$.lockRetry.retryCount",
+          "NumericGreaterThan": 5,
+          "Next": "Lock Acquisition Failed"
+        }
+      ],
+      "Default": "Acquire Execution Lock"
+    },
+    "Lock Acquisition Failed": {
+      "Type": "Fail",
+      "Comment": "Failed to acquire execution lock after retries",
+      "Error": "LockAcquisitionFailed",
+      "Cause": "Unable to acquire execution lock after 5 retries - another execution may be running"
+    },
+    "Batch Events": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "Deduplicate and batch S3 events",
+      "Parameters": {
+        "FunctionName": "${EventBatchingFunctionArn}",
+        "Payload": {
+          "operation": "create_batch_plan",
+          "Records.$": "States.Array($)"
+        }
+      },
+      "ResultPath": "$.batchPlan",
+      "ResultSelector": {
+        "batch_plan.$": "States.StringToJson($.Payload.body)"
+      },
+      "Next": "Any Events To Process?",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.batchError",
+          "Next": "Release Lock On Error"
+        }
+      ]
+    },
+    "Any Events To Process?": {
+      "Type": "Choice",
+      "Comment": "Check if there are any valid events to process",
+      "Choices": [
+        {
+          "Variable": "$.batchPlan.batch_plan.total_events",
+          "NumericGreaterThan": 0,
+          "Next": "Process Document Batch"
+        }
+      ],
+      "Default": "No Events To Process"
+    },
+    "No Events To Process": {
+      "Type": "Pass",
+      "Comment": "No valid events found after filtering",
+      "Result": {
+        "message": "No events to process after deduplication and filtering"
+      },
+      "Next": "Release Execution Lock"
+    },
+    "Process Document Batch": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "Orchestrate document processing with retry logic",
+      "Parameters": {
+        "FunctionName": "${DocumentOrchestratorFunctionArn}",
+        "Payload": {
+          "batch_plan.$": "$.batchPlan.batch_plan"
+        }
+      },
+      "ResultPath": "$.processingResults",
+      "ResultSelector": {
+        "results.$": "States.StringToJson($.Payload.body)"
+      },
+      "Next": "Update Processing Metadata",
+      "TimeoutSeconds": 900,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "ThrottlingException",
+            "TooManyRequestsException"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 5,
+          "BackoffRate": 2.0,
+          "MaxDelaySeconds": 300
+        },
+        {
+          "ErrorEquals": [
+            "States.TaskFailed",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.processingError",
+          "Next": "Handle Processing Error"
+        }
+      ]
+    },
+    "Update Processing Metadata": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Comment": "Store processing metadata in DynamoDB",
+      "Parameters": {
+        "TableName": "${MetadataTableName}",
+        "Item": {
+          "execution_id": {
+            "S.$": "$$.Execution.Id"
+          },
+          "workflow_name": {
+            "S": "data-processing"
+          },
+          "timestamp": {
+            "S.$": "$$.Execution.StartTime"
+          },
+          "event_count": {
+            "N.$": "States.Format('{}', $.batchPlan.batch_plan.total_events)"
+          },
+          "successful_count": {
+            "N.$": "States.Format('{}', $.processingResults.results.results.successful)"
+          },
+          "failed_count": {
+            "N.$": "States.Format('{}', $.processingResults.results.results.failed)"
+          },
+          "status": {
+            "S": "COMPLETED"
+          }
+        }
+      },
+      "ResultPath": "$.metadataUpdate",
+      "Next": "Publish Success Metrics",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ]
+    },
+    "Publish Success Metrics": {
+      "Type": "Pass",
+      "Comment": "Metrics published by Lambda functions",
+      "Next": "Release Execution Lock"
+    },
+    "Handle Processing Error": {
+      "Type": "Pass",
+      "Comment": "Handle errors from document processing",
+      "Parameters": {
+        "error.$": "$.processingError.Error",
+        "cause.$": "$.processingError.Cause"
+      },
+      "ResultPath": "$.errorDetails",
+      "Next": "Publish Error Metrics"
+    },
+    "Publish Error Metrics": {
+      "Type": "Pass",
+      "Comment": "Error metrics logged by Lambda functions",
+      "Next": "Release Lock On Error"
+    },
+    "Release Lock On Error": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "Release execution lock after error",
+      "Parameters": {
+        "FunctionName": "${ExecutionControlFunctionArn}",
+        "Payload": {
+          "operation": "release_lock",
+          "workflow_name": "data-processing",
+          "execution_id.$": "$$.Execution.Id",
+          "status": "FAILED"
+        }
+      },
+      "ResultPath": "$.lockRelease",
+      "Next": "Workflow Failed",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ]
+    },
+    "Workflow Failed": {
+      "Type": "Fail",
+      "Comment": "Workflow execution failed",
+      "Error": "WorkflowExecutionFailed",
+      "Cause": "Document processing failed - check logs for details"
+    },
+    "Release Execution Lock": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "Release execution lock after successful processing",
+      "Parameters": {
+        "FunctionName": "${ExecutionControlFunctionArn}",
+        "Payload": {
+          "operation": "release_lock",
+          "workflow_name": "data-processing",
+          "execution_id.$": "$$.Execution.Id",
+          "status": "COMPLETED"
+        }
+      },
+      "ResultPath": "$.lockRelease",
+      "Next": "Workflow Complete",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ]
+    },
+    "Workflow Complete": {
+      "Type": "Succeed",
+      "Comment": "Data processing workflow completed successfully"
+    }
+  }
+}

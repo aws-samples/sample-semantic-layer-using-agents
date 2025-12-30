@@ -1,0 +1,2 @@
+boto3>=1.26.0
+python-Levenshtein>=0.21.0

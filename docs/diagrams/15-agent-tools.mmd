@@ -1,0 +1,39 @@
+graph TD
+    subgraph "Schema Discovery Agent"
+        SCHEMA[Schema Discovery Agent]
+        TOOL_S1[get_database_tables<br>Retrieve all tables from Glue Catalog]
+        TOOL_S2[analyze_relationships<br>Infer foreign key relationships]
+        TOOL_S3[generate_descriptions<br>Create semantic metadata]
+        TOOL_S4[generate_sql_prompt<br>Build LLM-ready prompts]
+
+        SCHEMA --> TOOL_S1
+        SCHEMA --> TOOL_S2
+        SCHEMA --> TOOL_S3
+        SCHEMA --> TOOL_S4
+    end
+
+    subgraph "Entity Discovery Agent"
+        ENTITY[Entity Discovery Agent]
+        TOOL_E1[get_structured_entity_types<br>Get entities from schema]
+        TOOL_E2[sample_unstructured_documents<br>Sample docs from S3]
+        TOOL_E3[extract_entity_patterns<br>Identify entity mentions]
+        TOOL_E4[generate_extraction_prompts<br>Create extraction templates]
+
+        ENTITY --> TOOL_E1
+        ENTITY --> TOOL_E2
+        ENTITY --> TOOL_E3
+        ENTITY --> TOOL_E4
+    end
+
+    subgraph "Entity Resolution Agent"
+        RESOLVE[Entity Resolution Agent]
+        TOOL_R1[get_entity_catalog<br>Retrieve discovered entity types]
+        TOOL_R2[search_structured_entities<br>Query database for candidates]
+        TOOL_R3[calculate_similarity<br>Score matches with multiple signals]
+        TOOL_R4[resolve_entities_batch<br>Batch resolution with confidence]
+
+        RESOLVE --> TOOL_R1
+        RESOLVE --> TOOL_R2
+        RESOLVE --> TOOL_R3
+        RESOLVE --> TOOL_R4
+    end

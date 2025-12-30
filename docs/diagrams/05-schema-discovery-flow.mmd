@@ -1,0 +1,28 @@
+%%{init: {'theme':'base', 'themeVariables': { 'actorBkg':'#4A90E2','actorBorder':'#2E5C8A','actorTextColor':'#fff','actorLineColor':'#333','signalColor':'#333','signalTextColor':'#000','labelBoxBkgColor':'#50C878','labelBoxBorderColor':'#2E8B57','labelTextColor':'#fff','loopTextColor':'#000','noteBkgColor':'#FFE66D','noteTextColor':'#000','fontSize':'16px','fontFamily':'Arial'}}}%%
+sequenceDiagram
+    participant User as <b>User</b>
+    participant APIGW as <b>API Gateway</b>
+    participant Proxy as <b>Schema Discovery<br/>Proxy</b>
+    participant Cache as <b>DynamoDB<br/>Cache</b>
+    participant Agent as <b>Schema Discovery<br/>Agent</b>
+    participant Glue as <b>AWS Glue<br/>Catalog</b>
+
+    User->>APIGW: <b>Trigger schema discovery</b>
+    APIGW->>Proxy: <b>POST /v3/discover/schema</b>
+    Proxy->>Cache: <b>Check cache</b><br/>(database_name hash)
+
+    alt <b>Cache Hit</b>
+        Cache-->>Proxy: Return cached schema
+        Proxy-->>APIGW: Return result
+        APIGW-->>User: <b>Schema response</b>
+    else <b>Cache Miss</b>
+        Cache-->>Proxy: Cache miss
+        Proxy->>Agent: <b>Invoke AgentCore Runtime</b>
+        Agent->>Glue: <b>Query schema metadata</b>
+        Glue-->>Agent: Table definitions
+        Note over Agent: <b>Analyze relationships<br/>Generate SQL prompts</b>
+        Agent-->>Proxy: Structured schema
+        Proxy->>Cache: <b>Store result (24hr TTL)</b>
+        Proxy-->>APIGW: Return result
+        APIGW-->>User: <b>Schema response</b>
+    end

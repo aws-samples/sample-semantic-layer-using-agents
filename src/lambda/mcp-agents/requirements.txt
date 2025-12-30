@@ -1,0 +1,3 @@
+# boto3 and botocore are provided by Lambda runtime - do not specify versions
+requests>=2.31.0
+numpy>=1.24.0

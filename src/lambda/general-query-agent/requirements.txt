@@ -1,0 +1,2 @@
+# boto3 and botocore are provided by Lambda runtime - do not specify versions
+amazon-strands>=0.1.0

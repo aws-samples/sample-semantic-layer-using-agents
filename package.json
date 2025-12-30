@@ -1,0 +1,27 @@
+{
+  "name": "semantic-layer",
+  "version": "1.0.0",
+  "description": "AI-Ready Semantic Layer System",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node-dev src/index.ts",
+    "start": "node dist/index.js",
+    "test": "jest",
+    "deploy": "cd infrastructure && npm run build && cdk deploy",
+    "destroy": "cd infrastructure && cdk destroy"
+  },
+  "keywords": ["semantic-layer", "ai", "mcp", "aws", "neptune"],
+  "author": "Semantic Layer Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.7.9",
+    "typescript": "^5.6.3",
+    "ts-node-dev": "^2.0.0",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.14"
+  },
+  "dependencies": {
+    "aws-sdk": "^2.1691.0"
+  }
+}

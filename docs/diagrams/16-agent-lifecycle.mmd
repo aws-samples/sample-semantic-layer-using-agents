@@ -1,0 +1,47 @@
+sequenceDiagram
+    participant User
+    participant API as API Gateway
+    participant Proxy as Lambda Proxy
+    participant Cache as DynamoDB
+    participant AgentCore as AgentCore Runtime
+    participant Agent as Agent Instance
+    participant Data as Data Source
+
+    User->>API: API Request
+    API->>Proxy: Route to proxy
+
+    rect rgb(240, 248, 255)
+        Note over Proxy,Cache: Caching Layer
+        Proxy->>Cache: Check cache
+        alt Cache Hit
+            Cache-->>Proxy: Return cached result
+            Proxy-->>API: Return result
+            API-->>User: Response
+        end
+    end
+
+    rect rgb(255, 250, 240)
+        Note over Proxy,AgentCore: AgentCore Invocation
+        alt Cache Miss
+            Cache-->>Proxy: Cache miss
+            Proxy->>AgentCore: Invoke runtime
+            AgentCore->>Agent: Create agent instance
+
+            loop Agent Execution
+                Agent->>Agent: Process with tools
+                Agent->>Data: Query data source
+                Data-->>Agent: Return data
+                Agent->>Agent: Reason and decide
+            end
+
+            Agent-->>AgentCore: Return result
+            AgentCore-->>Proxy: Forward result
+        end
+    end
+
+    rect rgb(240, 255, 240)
+        Note over Proxy,User: Cache and Return
+        Proxy->>Cache: Store result (24hr TTL)
+        Proxy-->>API: Return result
+        API-->>User: Response
+    end

@@ -1,0 +1,20 @@
+graph TB
+    subgraph "Structured Data Flow"
+        RDS_SOURCE[RDS Aurora<br>Source of Truth]
+        GLUE_CAT[AWS Glue Catalog<br>Schema]
+        NEPTUNE_GRAPH[Amazon Neptune<br>Entity Graph]
+        OS_ENTITIES[Amazon OpenSearch<br>Searchable Entities]
+
+        RDS_SOURCE --> GLUE_CAT
+        RDS_SOURCE --> NEPTUNE_GRAPH
+        RDS_SOURCE --> OS_ENTITIES
+    end
+
+    subgraph "Unstructured Data Flow"
+        S3_SOURCE[S3 Documents<br>Source of Truth]
+        OS_VECTORS[Amazon OpenSearch<br>Vector Embeddings]
+        NEPTUNE_LINKS[Amazon Neptune<br>Entity Links]
+
+        S3_SOURCE --> OS_VECTORS
+        S3_SOURCE --> NEPTUNE_LINKS
+    end

@@ -1,0 +1,114 @@
+{
+  "version": "1.0.0",
+  "description": "Schema change detection and Neptune graph update policies",
+
+  "auto_apply_additive": true,
+  "auto_apply_additive_comment": "Automatically apply safe additive changes (new tables, columns, foreign keys)",
+
+  "auto_approve_threshold": {
+    "max_affected_vertices": 10,
+    "max_affected_edges": 50,
+    "comment": "Destructive changes affecting fewer elements than these thresholds will be auto-approved"
+  },
+
+  "soft_delete_enabled": true,
+  "soft_delete_enabled_comment": "Use soft delete (status: deprecated) instead of hard delete for vertices and edges",
+
+  "soft_delete_retention_days": 90,
+  "soft_delete_retention_days_comment": "Keep deprecated elements for 90 days before final deletion",
+
+  "require_approval_for": {
+    "edge_deletions": true,
+    "edge_deletions_comment": "Require human approval for dropping foreign key relationships",
+    "table_drops": true,
+    "table_drops_comment": "Require human approval for dropping tables (creating orphaned vertices)",
+    "column_drops": false,
+    "column_drops_comment": "Auto-approve column drops (removing vertex properties)"
+  },
+
+  "rename_detection": {
+    "enabled": true,
+    "enabled_comment": "Attempt to detect renames vs drop+add",
+    "levenshtein_threshold": 3,
+    "levenshtein_threshold_comment": "Maximum edit distance to consider two names similar",
+    "similarity_threshold": 0.8,
+    "similarity_threshold_comment": "Minimum string similarity ratio (0-1) to flag as possible rename"
+  },
+
+  "rollback": {
+    "auto_rollback_on_validation_failure": true,
+    "auto_rollback_on_validation_failure_comment": "Automatically rollback if Neptune validation fails after update",
+    "max_rollback_versions": 10,
+    "max_rollback_versions_comment": "Keep snapshots for last N versions"
+  },
+
+  "notifications": {
+    "sns_topic_arn": "",
+    "sns_topic_arn_comment": "Will be set by CDK deployment",
+    "email_on_destructive": true,
+    "email_on_additive": false,
+    "email_on_ambiguous": true,
+    "slack_webhook_url": "",
+    "slack_webhook_url_comment": "Optional: Set to enable Slack notifications"
+  },
+
+  "glue_crawler": {
+    "schedule_expression": "rate(15 minutes)",
+    "schedule_expression_comment": "How often to run the Glue crawler to detect schema changes",
+    "enabled": true
+  },
+
+  "change_classification": {
+    "additive_operations": [
+      "ADD_TABLE",
+      "ADD_COLUMN",
+      "ADD_FOREIGN_KEY",
+      "ADD_INDEX"
+    ],
+    "destructive_operations": [
+      "DROP_TABLE",
+      "DROP_COLUMN",
+      "DROP_FOREIGN_KEY",
+      "MODIFY_FOREIGN_KEY"
+    ],
+    "ambiguous_operations": [
+      "RENAME_TABLE",
+      "RENAME_COLUMN",
+      "CHANGE_COLUMN_TYPE",
+      "CHANGE_CONSTRAINT"
+    ]
+  },
+
+  "impact_analysis": {
+    "enabled": true,
+    "enabled_comment": "Perform impact analysis before applying destructive changes",
+    "check_orphaned_vertices": true,
+    "check_downstream_dependencies": true,
+    "risk_score_thresholds": {
+      "low": 10,
+      "medium": 50,
+      "high": 100,
+      "critical": 500,
+      "comment": "Risk score = (affected_vertices + affected_edges * 2)"
+    }
+  },
+
+  "neptune_graph_updates": {
+    "batch_size": 100,
+    "batch_size_comment": "Number of vertices/edges to update in a single Gremlin transaction",
+    "parallel_workers": 4,
+    "parallel_workers_comment": "Number of concurrent workers for large updates",
+    "timeout_seconds": 300,
+    "validation_enabled": true,
+    "validation_enabled_comment": "Validate graph integrity after schema updates"
+  },
+
+  "audit_logging": {
+    "enabled": true,
+    "log_all_changes": true,
+    "log_approval_decisions": true,
+    "log_rollbacks": true,
+    "retention_days": 365,
+    "retention_days_comment": "Keep audit logs for 1 year"
+  }
+}

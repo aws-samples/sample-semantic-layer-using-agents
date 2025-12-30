@@ -1,0 +1,2 @@
+# boto3 and botocore are provided by Lambda runtime - do not specify versions
+urllib3>=2.0.0

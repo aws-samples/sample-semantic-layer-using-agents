@@ -1,0 +1,52 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#7B68EE','primaryTextColor':'#fff','primaryBorderColor':'#5B48CE','lineColor':'#333','fontSize':'16px','fontFamily':'Arial'}}}%%
+graph TB
+    subgraph DISC["<b>DISCOVERY AGENTS</b><br/>(AgentCore Runtime)"]
+        SCHEMA_AGENT["<b>Schema Discovery Agent</b><br/><br/>Model: Claude Sonnet 4.5<br/>Framework: Strands<br/><br/>• Query AWS Glue Catalog<br/>• Analyze data types<br/>• Infer relationships<br/>• Generate SQL prompts"]
+
+        ENTITY_AGENT["<b>Entity Discovery Agent</b><br/><br/>Model: Claude Sonnet 4.5<br/>Framework: Strands<br/><br/>• Identify entity types<br/>• Sample documents<br/>• Extract patterns<br/>• Unify catalogs"]
+
+        RESOLVE_AGENT["<b>Entity Resolution Agent</b><br/><br/>Model: Claude Sonnet 4.5<br/>Framework: Strands<br/><br/>• Resolve entity mentions<br/>• Multi-signal matching<br/>• Confidence scoring"]
+    end
+
+    subgraph QUERY["<b>QUERY PROCESSING AGENTS</b><br/>(AgentCore Runtime)"]
+        BEDROCK_AGENT["<b>Bedrock Integration</b><br/><br/>SQL generation and execution<br/><br/>• Generate SQL<br/>• Execute via RDS API<br/>• Format results"]
+
+        REASONING_AGENT["<b>Multi-Hop Reasoning</b><br/><br/>Graph traversal<br/><br/>• Navigate Neptune<br/>• Multi-hop traversal<br/>• Path finding"]
+
+        VECTOR_AGENT["<b>Vector Embeddings</b><br/><br/>Semantic search<br/><br/>• Generate embeddings<br/>• Index documents<br/>• Similarity search"]
+
+        ORCH_AGENT["<b>Orchestrator</b><br/><br/>Multi-agent coordination<br/><br/>• Decompose queries<br/>• Route to agents<br/>• Synthesize answers"]
+    end
+
+    subgraph DATA["<b>DATA SOURCES</b>"]
+        GLUE_DATA["<b>AWS Glue</b><br/>Catalog"]
+        S3_DATA["<b>S3</b><br/>Documents"]
+        RDS_DATA["<b>RDS Aurora</b><br/>PostgreSQL"]
+        NEPTUNE_DATA["<b>Neptune</b><br/>Graph"]
+        OS_DATA["<b>OpenSearch</b><br/>Vectors"]
+    end
+
+    SCHEMA_AGENT ==> GLUE_DATA
+    ENTITY_AGENT ==> S3_DATA
+    ENTITY_AGENT ==> RDS_DATA
+    RESOLVE_AGENT ==> RDS_DATA
+
+    BEDROCK_AGENT ==> RDS_DATA
+    REASONING_AGENT ==> NEPTUNE_DATA
+    VECTOR_AGENT ==> OS_DATA
+
+    ORCH_AGENT -.->|coordinates| SCHEMA_AGENT
+    ORCH_AGENT -.->|coordinates| ENTITY_AGENT
+    ORCH_AGENT -.->|coordinates| BEDROCK_AGENT
+    ORCH_AGENT -.->|coordinates| REASONING_AGENT
+    ORCH_AGENT -.->|coordinates| VECTOR_AGENT
+
+    classDef discoveryStyle fill:#7B68EE,stroke:#5B48CE,stroke-width:3px,color:#fff
+    classDef queryStyle fill:#20B2AA,stroke:#008B8B,stroke-width:3px,color:#fff
+    classDef dataStyle fill:#FFA07A,stroke:#CD5C5C,stroke-width:3px,color:#000
+    classDef orchStyle fill:#FFD700,stroke:#B8860B,stroke-width:4px,color:#000
+
+    class SCHEMA_AGENT,ENTITY_AGENT,RESOLVE_AGENT discoveryStyle
+    class BEDROCK_AGENT,REASONING_AGENT,VECTOR_AGENT queryStyle
+    class GLUE_DATA,S3_DATA,RDS_DATA,NEPTUNE_DATA,OS_DATA dataStyle
+    class ORCH_AGENT orchStyle
