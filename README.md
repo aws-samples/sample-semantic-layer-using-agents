@@ -8,15 +8,11 @@ A large portion of this project was created using AI coding assistants.
 
 ## Key Features
 
-✨ **Zero Configuration Required**: No hard-coded schemas or business logic - the system learns from your data
-
 🔍 **Automatic Discovery**: Discovers database schemas, entity types, relationships, and document patterns automatically
 
-🤖 **AI-Native Design**: Built with Amazon Bedrock AgentCore for production-ready AI agent deployment
+🤖 **AI-Native Design**: Built with Amazon Bedrock AgentCore 
 
 🔗 **Multi-Source Integration**: Unifies structured data (PostgreSQL), unstructured documents (S3), and knowledge graphs (Neptune)
-
-📊 **Production Ready**: Includes monitoring, caching, cost optimization, and security best practices
 
 🎯 **Bring Your Own Data**: Works with any PostgreSQL database and documents - see [BYOD Guide](docs/BYOD_GUIDE.md)
 
@@ -373,7 +369,7 @@ For issues or questions:
 ## Acknowledgments
 
 This system leverages:
-- **Amazon Bedrock AgentCore** for production-ready AI agent deployment
+- **Amazon Bedrock AgentCore** for AI agent deployment
 - **Amazon Strands** framework for agent development
 - **Claude Sonnet 4.5** for advanced reasoning and discovery
 - **AWS CDK** for infrastructure as code
